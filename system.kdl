@@ -1,0 +1,43 @@
+import "house.kdl"
+
+// User accounts are reconciled with useradd/usermod. `home "true"` ensures
+// the home directory exists; use a path to move it, or "false" to leave it.
+// users {
+//     alice {
+//         shell "/usr/bin/zsh"
+//         groups "wheel" "audio" "video"
+//         home "true"
+//     }
+// }
+
+packages {
+    pacman {
+        require {
+            vim
+            git
+            linux-zen
+        }
+        install "sudo pacman -S $name --needed --noconfirm"
+        remove "sudo pacman -R $name --noconfirm"
+        list "pacman -Qqe"
+        batch "true" // install everything in one big sudo pacman -S command
+    }
+    yay {
+        require {
+            vesktop-bin
+            brrfetch
+        }
+        install "yay -S $name --noconfirm --needed"
+        remove "yay -R $name --noconfirm"
+        list "yay -Qqe"
+    }
+}
+
+services {
+    require {
+        NetworkManager
+    }
+    cmd "sudo dinitctl enable $name"
+    remove "sudo dinitctl disable $name"
+    list "ls -la /etc/dinit.d/boot.d"
+}

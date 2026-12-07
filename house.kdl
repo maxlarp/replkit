@@ -1,0 +1,36 @@
+// Symlink ./hyprlandconfigs into ~/.config/hyprland.
+// A local symlink only checks the link target.
+"~/.config/hyprland" {
+	operation "symlink"
+	fetch "local"
+	source "./hyprlandconfigs"
+}
+
+// Copy a downloaded wallpaper into /usr/share/backgrounds.
+// A web copy checks both the downloaded blob and the destination.
+"/usr/share/backgrounds" {
+	operation "copy"
+	fetch "web"
+	source "https://www.wallpaperhaven.com/wallpaper.png"
+	sha256sum "g4y4..."
+}
+
+// Write a file from inline content. owner, group, and mode are optional.
+// replace #true lets write replace a directory (and directory replace a file).
+// "/etc/hostname" {
+// 	operation "write"
+// 	content "artix\n"
+// 	mode "0644"
+// 	owner "root"
+// 	group "root"
+// 	reload "hostname -F /etc/hostname"
+// }
+
+// Ensure a directory exists, or ensure a path is absent.
+// "/srv/data" {
+// 	operation "directory"
+// 	mode "0755"
+// }
+// "/etc/old-config" {
+// 	operation "remove"
+// }

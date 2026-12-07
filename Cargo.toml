@@ -1,0 +1,11 @@
+[package]
+name = "replkit"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+kdl = "6.7.1"
+rustls = { version = "0.23", default-features = false }
+rustls-rustcrypto = "0.1.0-pre.0"
+sha2 = "0.10"
+ureq = { version = "3", default-features = false, features = ["gzip", "rustls-no-provider", "rustls-webpki-roots"] }
