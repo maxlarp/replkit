@@ -95,18 +95,7 @@ impl Unit {
             return Ok(None);
         };
 
-        let output = Command::new("sh").arg("-c").arg(list_command).output()?;
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!(
-                "list command failed ({}): {list_command}\n{stderr}",
-                output.status
-            )
-            .into());
-        }
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        Ok(Some(parse_list_output(&stdout).into_iter().collect()))
+        list_items(list_command).map(Some)
     }
 
     pub fn plan(&self, remove_extra: bool) -> Result<Plan, Box<dyn Error>> {
@@ -184,6 +173,21 @@ fn parse_requirements(node: &KdlNode) -> Vec<String> {
         .filter_map(|entry| entry.value().as_string())
         .map(str::to_owned)
         .collect()
+}
+
+pub fn list_items(list_command: &str) -> Result<BTreeSet<String>, Box<dyn Error>> {
+    let output = Command::new("sh").arg("-c").arg(list_command).output()?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "list command failed ({}): {list_command}\n{stderr}",
+            output.status
+        )
+        .into());
+    }
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    Ok(parse_list_output(&stdout).into_iter().collect())
 }
 
 pub fn parse_list_output(output: &str) -> Vec<String> {

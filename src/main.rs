@@ -1,4 +1,5 @@
 mod change;
+mod gen_config;
 mod hash;
 mod house;
 mod ids;
@@ -223,6 +224,7 @@ enum Action {
     Apply,
     List,
     Diff,
+    GenerateConfig,
 }
 
 struct Options {
@@ -244,6 +246,7 @@ impl Options {
                 Some("apply") => action = Action::Apply,
                 Some("list") => action = Action::List,
                 Some("diff" | "plan") => action = Action::Diff,
+                Some("--gen-config") => action = Action::GenerateConfig,
                 Some("--dry-run" | "-n") => dry_run = true,
                 Some("--prune") => remove_extra = true,
                 Some("--no-prune") => remove_extra = false,
@@ -266,6 +269,7 @@ impl Options {
 
 fn print_help() {
     println!("usage: replkit [apply|list|diff] [--dry-run] [--no-prune] [config.kdl]");
+    println!("       replkit --gen-config [config.kdl]");
     println!();
     println!("  apply  make the system match the declaration (default)");
     println!("  list   print what each unit or entry currently has");
@@ -273,6 +277,10 @@ fn print_help() {
     println!();
     println!("  --dry-run, -n  print changes without applying them");
     println!("  --no-prune     keep extra package or service requirements");
+    println!();
+    println!("  --gen-config   ask how packages and services are managed, then");
+    println!("                 write a config with the current items listed.");
+    println!("                 Use - as the path to print the config instead.");
     println!();
     println!("  config.kdl defaults to /etc/replkit/system.kdl.");
     println!("  import \"house.kdl\" in a config file to load another declaration.");
@@ -293,12 +301,17 @@ fn main() -> ExitCode {
 }
 
 fn run(options: &Options) -> Result<(), Box<dyn Error>> {
+    if let Action::GenerateConfig = options.action {
+        return gen_config::run(&options.path);
+    }
+
     let declaration = Declaration::load(&options.path)?;
 
     match options.action {
         Action::Apply => declaration.apply(options.dry_run, options.remove_extra),
         Action::List => declaration.list(),
         Action::Diff => declaration.diff(options.remove_extra),
+        Action::GenerateConfig => unreachable!("handled above"),
     }
 }
 
